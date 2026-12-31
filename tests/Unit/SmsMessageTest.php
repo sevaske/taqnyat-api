@@ -8,7 +8,6 @@ use PHPUnit\Framework\TestCase;
 use Sevaske\Taqnyat\Exception\InvalidArgumentException;
 use Sevaske\Taqnyat\Message\PhoneNumber;
 use Sevaske\Taqnyat\Message\SmsMessage;
-use Sevaske\Taqnyat\Template\Template;
 
 final class SmsMessageTest extends TestCase
 {
@@ -79,13 +78,6 @@ final class SmsMessageTest extends TestCase
         self::assertFalse($reset->isScheduled());
         self::assertNull($reset->getDeleteId());
         self::assertSame('966522222222', $reset->getRecipients()[0]->toString());
-    }
-
-    public function testFromTemplate(): void
-    {
-        $message = SmsMessage::fromTemplate('S', '966500000000', new Template('Code: {code}'), ['code' => '0042']);
-
-        self::assertSame('Code: 0042', $message->getBody());
     }
 
     /**

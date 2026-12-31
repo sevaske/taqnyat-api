@@ -23,7 +23,6 @@ use Sevaske\Taqnyat\Exception\TransportException;
 use Sevaske\Taqnyat\Exception\UnexpectedResponseException;
 use Sevaske\Taqnyat\Exception\ValidationException;
 use Sevaske\Taqnyat\Message\SmsMessage;
-use Sevaske\Taqnyat\Template\Template;
 
 final class MessagesTest extends ApiTestCase
 {
@@ -106,28 +105,6 @@ final class MessagesTest extends ApiTestCase
         $this->client->messages()->sendText('S', '966500000000', 'Hi');
 
         self::assertSame('Hi', self::decodeBody($this->lastRequest())['body']);
-    }
-
-    public function testSendTemplate(): void
-    {
-        $this->http->addResponse(self::json(201, self::SUCCESS_BODY));
-        $this->http->addResponse(self::json(201, self::SUCCESS_BODY));
-
-        $this->client->messages()->sendTemplate('S', '966500000000', new Template('Code {code}'), ['code' => 1234]);
-        self::assertSame('Code 1234', self::decodeBody($this->lastRequest())['body']);
-
-        $this->client->messages()->sendTemplate('S', '966500000000', 'Hi {name}', ['name' => 'Sara']);
-        self::assertSame('Hi Sara', self::decodeBody($this->lastRequest())['body']);
-    }
-
-    public function testTemplateErrorsHappenBeforeAnyRequest(): void
-    {
-        try {
-            $this->client->messages()->sendTemplate('S', '966500000000', 'Code {code}', []);
-            self::fail('Exception expected');
-        } catch (InvalidArgumentException $e) {
-            self::assertSame([], $this->http->getRequests());
-        }
     }
 
     /**

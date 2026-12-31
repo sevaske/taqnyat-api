@@ -11,11 +11,9 @@ use Sevaske\Taqnyat\Message\Concerns\ValidatesAddressing;
  * A message sent by a template approved in the Taqnyat account: only its name and the values
  * of its variables are sent, the text is filled in by Taqnyat.
  *
- *     $message = ApprovedTemplateMessage::create('MySender', '966500000000', 'OTP en', ['code' => '4821']);
- *
- * Unlike {@see SmsMessage::fromTemplate()}, which renders a local template into a plain text body.
+ *     $message = TemplateMessage::create('MySender', '966500000000', 'OTP en', ['code' => '4821']);
  */
-final class ApprovedTemplateMessage
+final class TemplateMessage
 {
     use ValidatesAddressing;
 

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-31
+
+### Changed
+
+- **Breaking:** `messages()->sendTemplate()` sends by the name of a template approved in the Taqnyat account
+  (`templateName` and `variables`). It no longer renders a text in your application: use `sendText()` for that.
+- **Breaking:** `ApprovedTemplateMessage` is renamed to `TemplateMessage`, `ApprovedTemplateSender` to `TemplateSender`,
+  `sendApproved()` to `sendTemplateMessage()`.
+
+### Removed
+
+- **Breaking:** `Template`, `TemplateRegistry`, `SmsMessage::fromTemplate()` and `messages()->sendApprovedTemplate()`.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added

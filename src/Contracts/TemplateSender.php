@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Sevaske\Taqnyat\Contracts;
 
 use Sevaske\Taqnyat\Exception\TaqnyatException;
-use Sevaske\Taqnyat\Message\ApprovedTemplateMessage;
+use Sevaske\Taqnyat\Message\TemplateMessage;
 use Sevaske\Taqnyat\Response\SendSmsResponse;
 
 /**
  * Sending by templates approved in the Taqnyat account. Separate from {@see SmsSender},
  * so existing implementations of it keep working.
  */
-interface ApprovedTemplateSender
+interface TemplateSender
 {
     /**
      * @throws TaqnyatException
      */
-    public function sendApproved(ApprovedTemplateMessage $message): SendSmsResponse;
+    public function sendTemplateMessage(TemplateMessage $message): SendSmsResponse;
 }

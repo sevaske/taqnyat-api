@@ -6,9 +6,9 @@ namespace Sevaske\Taqnyat\Tests\Api;
 
 use Sevaske\Taqnyat\Exception\ApiException;
 use Sevaske\Taqnyat\Exception\InvalidArgumentException;
-use Sevaske\Taqnyat\Message\ApprovedTemplateMessage;
+use Sevaske\Taqnyat\Message\TemplateMessage;
 
-final class ApprovedTemplateTest extends ApiTestCase
+final class TemplateMessageTest extends ApiTestCase
 {
     private const SUCCESS_BODY = [
         'statusCode' => 201,
@@ -21,7 +21,7 @@ final class ApprovedTemplateTest extends ApiTestCase
     {
         $this->http->addResponse(self::json(201, self::SUCCESS_BODY));
 
-        $response = $this->client->messages()->sendApprovedTemplate('S', '+966500000000', 'OTP en', ['code' => 4821]);
+        $response = $this->client->messages()->sendTemplate('S', '+966500000000', 'OTP en', ['code' => 4821]);
 
         $request = $this->lastRequest();
         self::assertSame('POST', $request->getMethod());
@@ -39,7 +39,7 @@ final class ApprovedTemplateTest extends ApiTestCase
     {
         $this->http->addResponse(self::json(201, self::SUCCESS_BODY));
 
-        $this->client->sendApproved(ApprovedTemplateMessage::create('S', '966500000000', 'Hello')->withCampaignName('C'));
+        $this->client->sendTemplateMessage(TemplateMessage::create('S', '966500000000', 'Hello')->withCampaignName('C'));
 
         self::assertSame([
             'recipients' => ['966500000000'],
@@ -55,7 +55,7 @@ final class ApprovedTemplateTest extends ApiTestCase
 
         $this->expectException(ApiException::class);
 
-        $this->client->messages()->sendApprovedTemplate('S', '966500000000', 'Missing');
+        $this->client->messages()->sendTemplate('S', '966500000000', 'Missing');
     }
 
     /**
@@ -67,7 +67,7 @@ final class ApprovedTemplateTest extends ApiTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        ApprovedTemplateMessage::create('S', '966500000000', $templateName, $variables);
+        TemplateMessage::create('S', '966500000000', $templateName, $variables);
     }
 
     /**

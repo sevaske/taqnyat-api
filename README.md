@@ -7,7 +7,7 @@
 
 A framework-agnostic PHP client for the [Taqnyat](https://www.taqnyat.sa) SMS API. Covers every endpoint of the public [SMS API](https://dev.taqnyat.sa/en/doc/sms/).
 
-- Send plain text, templated and scheduled SMS, delete scheduled messages
+- Send plain text and scheduled SMS, send by templates approved in your Taqnyat account, delete scheduled messages
 - Account balance, sender names and service status
 - Works with **any PSR-18 HTTP client** (Guzzle, Symfony HttpClient, ...), auto-discovered
 - Immutable, validated value objects: invalid input fails fast, before an HTTP request is made
@@ -101,58 +101,25 @@ sending, so you can pass a date in any timezone. Change the target timezone with
 
 ## Templates
 
-A template is a message body with `{placeholders}`:
+`sendTemplate()` sends by a template approved in your Taqnyat account: only its name and the values
+of its variables are sent, the text is filled in by Taqnyat.
 
 ```php
-use Sevaske\Taqnyat\Template\Template;
-
-$otp = new Template('Your verification code is {code}. It expires in {minutes} minutes.');
-
-$taqnyat->messages()->sendTemplate('MySender', '966500000000', $otp, [
-    'code'    => '4821',
-    'minutes' => 5,
-]);
-
-// A raw string works too:
-$taqnyat->messages()->sendTemplate('MySender', '966500000000', 'Hi {name}!', ['name' => 'Sara']);
-
-// Or build the message yourself:
-$message = SmsMessage::fromTemplate('MySender', '966500000000', $otp, ['code' => '4821', 'minutes' => 5]);
+$taqnyat->messages()->sendTemplate('MySender', '966500000000', 'OTP en', ['code' => '4821']);
 ```
 
-Rendering is **strict**: if a placeholder has no value, an `InvalidArgumentException` is thrown and nothing
-is sent, so customers never receive `Your code is {code}`. Extra parameters are ignored.
-
-Placeholder syntax: `{name}` or `{ name }`; names may contain letters, digits, `_` and `.`
-(e.g. `{user.first_name}`) and must not start with a digit. Other braces (`{"a":1}`, `{1}`) are left as is.
-Values may be strings, numbers or objects with `__toString()`.
-
-### Templates approved in your Taqnyat account
-
-`sendTemplate()` above renders the text in your application and sends it as a plain message.
-`sendApprovedTemplate()` sends only the name of a template approved in the Taqnyat account and
-the values of its variables, the text is filled in by Taqnyat:
+A variable written as `{{code}}` in the account is passed as `code`. To set a campaign name, build the message:
 
 ```php
-$taqnyat->messages()->sendApprovedTemplate('MySender', '966500000000', 'OTP en', ['code' => '4821']);
+use Sevaske\Taqnyat\Message\TemplateMessage;
+
+$message = TemplateMessage::create('MySender', '966500000000', 'OTP en', ['code' => '4821'])
+    ->withCampaignName('Sign in');
+
+$taqnyat->messages()->sendTemplateMessage($message);
 ```
 
-A variable written as `{{code}}` in the account is passed as `code`.
-
-### Template registry
-
-Keep all your SMS texts in one place, e.g. loaded from config:
-
-```php
-use Sevaske\Taqnyat\Template\TemplateRegistry;
-
-$templates = new TemplateRegistry([
-    'otp'     => 'Your verification code is {code}',
-    'welcome' => 'Welcome to {app}, {name}!',
-]);
-
-$taqnyat->messages()->sendTemplate('MySender', $phone, $templates->get('otp'), ['code' => $code]);
-```
+For a text of your own, use `sendText()`.
 
 ## Deleting scheduled messages
 
@@ -282,7 +249,7 @@ use Sevaske\Taqnyat\Exception\TransportException;
 try {
     $response = $taqnyat->send($message);
 } catch (InvalidArgumentException $e) {
-    // bad phone number, empty body, missing template value...
+    // bad phone number, empty body, empty template name...
 } catch (AuthenticationException $e) {
     // check your token
 } catch (ApiException $e) {

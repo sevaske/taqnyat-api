@@ -1,6 +1,6 @@
 {
     "name": "sevaske/taqnyat-api",
-    "description": "Framework-agnostic PHP client for the Taqnyat SMS API (taqnyat.sa): send plain and templated SMS, scheduled messages, PSR-18 compatible.",
+    "description": "Framework-agnostic PHP client for the Taqnyat SMS API (taqnyat.sa): send SMS as text or by approved templates, scheduled messages, PSR-18 compatible.",
     "type": "library",
     "license": "MIT",
     "keywords": [

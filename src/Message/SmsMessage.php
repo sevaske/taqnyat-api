@@ -6,7 +6,6 @@ namespace Sevaske\Taqnyat\Message;
 
 use Sevaske\Taqnyat\Exception\InvalidArgumentException;
 use Sevaske\Taqnyat\Message\Concerns\ValidatesAddressing;
-use Sevaske\Taqnyat\Template\Template;
 
 /**
  * An immutable SMS message to be sent through Taqnyat.
@@ -63,21 +62,6 @@ final class SmsMessage
      */
     public static function create(string $sender, $recipients, string $body): self
     {
-        return new self($sender, $recipients, $body);
-    }
-
-    /**
-     * Builds a message whose body is rendered from a template.
-     *
-     * @param iterable<string|int|PhoneNumber>|string|int|PhoneNumber $recipients
-     * @param array<string, mixed>                                    $parameters
-     *
-     * @throws InvalidArgumentException
-     */
-    public static function fromTemplate(string $sender, $recipients, Template $template, array $parameters = []): self
-    {
-        $body = $template->render($parameters);
-
         return new self($sender, $recipients, $body);
     }
 

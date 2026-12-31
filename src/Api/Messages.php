@@ -4,24 +4,23 @@ declare(strict_types=1);
 
 namespace Sevaske\Taqnyat\Api;
 
-use Sevaske\Taqnyat\Contracts\ApprovedTemplateSender;
 use Sevaske\Taqnyat\Contracts\SmsSender;
+use Sevaske\Taqnyat\Contracts\TemplateSender;
 use Sevaske\Taqnyat\Exception\ApiException;
 use Sevaske\Taqnyat\Exception\InvalidArgumentException;
 use Sevaske\Taqnyat\Exception\TransportException;
 use Sevaske\Taqnyat\Http\HttpTransport;
-use Sevaske\Taqnyat\Message\ApprovedTemplateMessage;
 use Sevaske\Taqnyat\Message\PhoneNumber;
 use Sevaske\Taqnyat\Message\SmsMessage;
+use Sevaske\Taqnyat\Message\TemplateMessage;
 use Sevaske\Taqnyat\Response\DeleteMessageResponse;
 use Sevaske\Taqnyat\Response\SendersResponse;
 use Sevaske\Taqnyat\Response\SendSmsResponse;
-use Sevaske\Taqnyat\Template\Template;
 
 /**
  * Messages endpoints of the Taqnyat API.
  */
-final class Messages implements SmsSender, ApprovedTemplateSender
+final class Messages implements SmsSender, TemplateSender
 {
     private const SEND_PATH = '/v1/messages';
     private const DELETE_PATH = '/v1/messages/delete';
@@ -72,32 +71,13 @@ final class Messages implements SmsSender, ApprovedTemplateSender
     }
 
     /**
-     * Renders the template with the given parameters and sends the result.
-     *
-     * @param iterable<string|int|PhoneNumber>|string|int|PhoneNumber $recipients
-     * @param Template|string                                         $template   template instance or raw template body
-     * @param array<string, mixed>                                    $parameters
-     *
-     * @throws InvalidArgumentException when a placeholder value is missing
-     * @throws TransportException
-     * @throws ApiException
-     */
-    public function sendTemplate(string $sender, $recipients, $template, array $parameters = []): SendSmsResponse
-    {
-        $template = Template::from($template);
-        $message = SmsMessage::fromTemplate($sender, $recipients, $template, $parameters);
-
-        return $this->send($message);
-    }
-
-    /**
      * Sends by a template approved in the Taqnyat account: Taqnyat fills in the text.
      *
      * @throws InvalidArgumentException when the message cannot be encoded
      * @throws TransportException       on network failure
      * @throws ApiException             e.g. for an unknown or not approved template
      */
-    public function sendApproved(ApprovedTemplateMessage $message): SendSmsResponse
+    public function sendTemplateMessage(TemplateMessage $message): SendSmsResponse
     {
         $data = $this->transport->request('POST', self::SEND_PATH, $message->toArray());
 
@@ -105,7 +85,7 @@ final class Messages implements SmsSender, ApprovedTemplateSender
     }
 
     /**
-     * Shortcut for sendApproved().
+     * Sends by the name of a template approved in the Taqnyat account and the values of its variables.
      *
      * @param iterable<string|int|PhoneNumber>|string|int|PhoneNumber $recipients
      * @param array<string, mixed>                                    $variables
@@ -114,11 +94,11 @@ final class Messages implements SmsSender, ApprovedTemplateSender
      * @throws TransportException
      * @throws ApiException
      */
-    public function sendApprovedTemplate(string $sender, $recipients, string $templateName, array $variables = []): SendSmsResponse
+    public function sendTemplate(string $sender, $recipients, string $templateName, array $variables = []): SendSmsResponse
     {
-        $message = ApprovedTemplateMessage::create($sender, $recipients, $templateName, $variables);
+        $message = TemplateMessage::create($sender, $recipients, $templateName, $variables);
 
-        return $this->sendApproved($message);
+        return $this->sendTemplateMessage($message);
     }
 
     /**
