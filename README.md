@@ -127,6 +127,18 @@ Placeholder syntax: `{name}` or `{ name }`; names may contain letters, digits, `
 (e.g. `{user.first_name}`) and must not start with a digit. Other braces (`{"a":1}`, `{1}`) are left as is.
 Values may be strings, numbers or objects with `__toString()`.
 
+### Templates approved in your Taqnyat account
+
+`sendTemplate()` above renders the text in your application and sends it as a plain message.
+`sendApprovedTemplate()` sends only the name of a template approved in the Taqnyat account and
+the values of its variables, the text is filled in by Taqnyat:
+
+```php
+$taqnyat->messages()->sendApprovedTemplate('MySender', '966500000000', 'OTP en', ['code' => '4821']);
+```
+
+A variable written as `{{code}}` in the account is passed as `code`.
+
 ### Template registry
 
 Keep all your SMS texts in one place, e.g. loaded from config:

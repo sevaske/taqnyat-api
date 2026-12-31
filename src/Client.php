@@ -13,10 +13,12 @@ use Psr\Http\Message\StreamFactoryInterface;
 use Sevaske\Taqnyat\Api\Account;
 use Sevaske\Taqnyat\Api\Messages;
 use Sevaske\Taqnyat\Api\System;
+use Sevaske\Taqnyat\Contracts\ApprovedTemplateSender;
 use Sevaske\Taqnyat\Contracts\SmsSender;
 use Sevaske\Taqnyat\Exception\ConfigurationException;
 use Sevaske\Taqnyat\Exception\InvalidArgumentException;
 use Sevaske\Taqnyat\Http\HttpTransport;
+use Sevaske\Taqnyat\Message\ApprovedTemplateMessage;
 use Sevaske\Taqnyat\Message\SmsMessage;
 use Sevaske\Taqnyat\Response\SendSmsResponse;
 
@@ -29,7 +31,7 @@ use Sevaske\Taqnyat\Response\SendSmsResponse;
  *     $balance  = $taqnyat->account()->balance();
  *     $status   = $taqnyat->system()->status();
  */
-final class Client implements SmsSender
+final class Client implements SmsSender, ApprovedTemplateSender
 {
     public const VERSION = '1.0.0';
 
@@ -113,6 +115,14 @@ final class Client implements SmsSender
     public function send(SmsMessage $message): SendSmsResponse
     {
         return $this->messages()->send($message);
+    }
+
+    /**
+     * Shortcut for messages()->sendApproved().
+     */
+    public function sendApproved(ApprovedTemplateMessage $message): SendSmsResponse
+    {
+        return $this->messages()->sendApproved($message);
     }
 
     public function getOptions(): ClientOptions

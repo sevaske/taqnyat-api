@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Sevaske\Taqnyat\Api;
 
+use Sevaske\Taqnyat\Contracts\ApprovedTemplateSender;
 use Sevaske\Taqnyat\Contracts\SmsSender;
 use Sevaske\Taqnyat\Exception\ApiException;
 use Sevaske\Taqnyat\Exception\InvalidArgumentException;
 use Sevaske\Taqnyat\Exception\TransportException;
 use Sevaske\Taqnyat\Http\HttpTransport;
+use Sevaske\Taqnyat\Message\ApprovedTemplateMessage;
 use Sevaske\Taqnyat\Message\PhoneNumber;
 use Sevaske\Taqnyat\Message\SmsMessage;
 use Sevaske\Taqnyat\Response\DeleteMessageResponse;
@@ -19,7 +21,7 @@ use Sevaske\Taqnyat\Template\Template;
 /**
  * Messages endpoints of the Taqnyat API.
  */
-final class Messages implements SmsSender
+final class Messages implements SmsSender, ApprovedTemplateSender
 {
     private const SEND_PATH = '/v1/messages';
     private const DELETE_PATH = '/v1/messages/delete';
@@ -86,6 +88,37 @@ final class Messages implements SmsSender
         $message = SmsMessage::fromTemplate($sender, $recipients, $template, $parameters);
 
         return $this->send($message);
+    }
+
+    /**
+     * Sends by a template approved in the Taqnyat account: Taqnyat fills in the text.
+     *
+     * @throws InvalidArgumentException when the message cannot be encoded
+     * @throws TransportException       on network failure
+     * @throws ApiException             e.g. for an unknown or not approved template
+     */
+    public function sendApproved(ApprovedTemplateMessage $message): SendSmsResponse
+    {
+        $data = $this->transport->request('POST', self::SEND_PATH, $message->toArray());
+
+        return SendSmsResponse::fromArray($data);
+    }
+
+    /**
+     * Shortcut for sendApproved().
+     *
+     * @param iterable<string|int|PhoneNumber>|string|int|PhoneNumber $recipients
+     * @param array<string, mixed>                                    $variables
+     *
+     * @throws InvalidArgumentException
+     * @throws TransportException
+     * @throws ApiException
+     */
+    public function sendApprovedTemplate(string $sender, $recipients, string $templateName, array $variables = []): SendSmsResponse
+    {
+        $message = ApprovedTemplateMessage::create($sender, $recipients, $templateName, $variables);
+
+        return $this->sendApproved($message);
     }
 
     /**

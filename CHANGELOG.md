@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-31
+
+### Added
+
+- Sending by templates approved in the Taqnyat account (`templateName` and `variables`):
+  `ApprovedTemplateMessage`, `ApprovedTemplateSender`, `messages()->sendApproved()` and `messages()->sendApprovedTemplate()`.
+
 ## [1.0.0] - 2026-11-05
 
 ### Added
